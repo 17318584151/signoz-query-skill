@@ -129,7 +129,7 @@ skill/signoz-query/
 ├── metadata/                Command contracts and indexes
 ├── references/              Parameters and investigation guidance read by Agents as needed
 ├── requirements.lock        Locked runtime dependencies
-└── LICENSE                  License and attribution
+└── licenses/LICENSE         License and attribution
 ```
 
 Agents read parameters and usage examples inside the Skill. Implementation design and maintenance materials are available in the [architecture design](docs/architecture-design.md) and [implementation record](docs/implementation.md).

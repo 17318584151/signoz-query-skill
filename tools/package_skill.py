@@ -17,7 +17,7 @@ CONFIG_PATH = Path("config/config.json")
 
 
 def files():
-    for name in ("SKILL.md", "LICENSE", "requirements.lock"):
+    for name in ("SKILL.md", "licenses/LICENSE", "requirements.lock"):
         yield SKILL / name
     yield SKILL / CONFIG_PATH
     for directory, suffixes in (("scripts", {".py"}), ("metadata", {".json"}), ("references", {".md"})):
@@ -32,7 +32,8 @@ def main():
     args = parser.parse_args()
     # 根锁文件是唯一维护来源，发布时同步副本。
     shutil.copyfile(ROOT / "requirements.lock", SKILL / "requirements.lock")
-    shutil.copyfile(ROOT / "LICENSE", SKILL / "LICENSE")
+    (SKILL / "licenses").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "LICENSE", SKILL / "licenses/LICENSE")
     version = runpy.run_path(str(SKILL / "scripts/signoz_cli/__init__.py"))["VERSION"]
     selected = list(files())
     example = json.dumps(ConfigStore.example(), ensure_ascii=False, indent=2) + "\n"
@@ -66,7 +67,7 @@ def main():
             else:
                 shutil.copyfile(path, target)
         # 清除旧版已退役资源与重复声明文件。
-        for relative in ("data/docs.sqlite3", "data/source-manifest.json", "metadata/tools/docs-search.json", "references/docs-search.md",
+        for relative in ("LICENSE", "data/docs.sqlite3", "data/source-manifest.json", "metadata/tools/docs-search.json", "references/docs-search.md",
                          "THIRD_PARTY_NOTICES.md"):
             (install / relative).unlink(missing_ok=True)
         data_directory = install / "data"

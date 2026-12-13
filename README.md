@@ -129,7 +129,7 @@ skill/signoz-query/
 ├── metadata/                命令契约与索引
 ├── references/              Agent 按需读取的参数与调查指引
 ├── requirements.lock        锁定运行依赖
-└── LICENSE                  许可与来源说明
+└── licenses/LICENSE         许可与来源说明
 ```
 
 参数和使用示例由 Agent 在 Skill 内读取。实现设计与维护资料见[架构设计](docs/architecture-design.md)和[实施记录](docs/implementation.md)。
