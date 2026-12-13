@@ -68,11 +68,17 @@ Skill 使用进程内 Python HTTP 客户端，无需 MCP SDK、Go 运行时或�
 
 ### 手动安装
 
-1. 前往 [最新 Release](https://github.com/GAATTC0/signoz-query-skill/releases/latest)，从 Assets 下载最新的 Skill 安装包（signoz-query-版本号.zip）并解压。
-2. 将整个 `signoz-query/` 目录放入目标 Agent 的 Skills 目录。
-3. 在 Skill 目录内创建 `.venv`，安装包内 `requirements.lock` 的依赖。
-4. 在 `config/config.json` 填写实际环境信息，让 Agent 检查连接。
-5. 按目标 Agent 的方式重新加载 Skill。
+**方式一：命令安装（推荐）**
+
+```bash
+npx skills add GAATTC0/signoz-query-skill
+```
+
+按提示选择目标 Agent，Skill 会自动装入对应 Skills 目录。命令安装取仓库最新版。
+
+**方式二：下载 Release 压缩包**
+
+前往[最新 Release](https://github.com/GAATTC0/signoz-query-skill/releases/latest)，下载 `signoz-query-<版本号>.zip` 并解压，将 `signoz-query/` 目录放入目标 Agent 的 Skills 目录。压缩包为正式发布版。
 
 ## 架构设计
 

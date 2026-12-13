@@ -68,11 +68,17 @@ Keep the `signoz-query/` directory level in the installation. Each Agent determi
 
 ### Manual installation
 
-1. Open the [latest Release](https://github.com/GAATTC0/signoz-query-skill/releases/latest), download the latest Skill package (signoz-query-version.zip) from Assets, and extract it.
-2. Place the entire `signoz-query/` directory in your Agent's Skills directory.
-3. Create `.venv` inside the Skill directory and install the dependencies in the included `requirements.lock`.
-4. Fill in the actual environment details in `config/config.json` and ask the Agent to check the connection.
-5. Reload the Skill using your Agent's mechanism.
+**Option 1: Install by command (recommended)**
+
+```bash
+npx skills add GAATTC0/signoz-query-skill
+```
+
+Follow the prompts to choose your Agent; the Skill is installed into its Skills directory automatically. This installs the latest version from the repository.
+
+**Option 2: Download the Release package**
+
+Open the [latest Release](https://github.com/GAATTC0/signoz-query-skill/releases/latest), download `signoz-query-<version>.zip`, extract it, and place the `signoz-query/` directory in your Agent's Skills directory. The package is the official release build.
 
 ## Architecture
 
