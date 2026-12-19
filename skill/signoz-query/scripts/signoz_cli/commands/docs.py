@@ -8,6 +8,7 @@ import httpx
 from ..documents import canonical_url, headings, slug
 from ..errors import CliError
 from ..output import result
+from ..proxy_env import normalized_proxy_env
 
 
 def execute(command, args):
@@ -15,8 +16,9 @@ def execute(command, args):
     url = canonical_url(args["url"])
     source_url = url.rstrip("/") + ".md"
     try:
-        response = httpx.get(source_url, timeout=30, follow_redirects=True,
-                             headers={"Accept": "text/markdown"})
+        with normalized_proxy_env():
+            response = httpx.get(source_url, timeout=30, follow_redirects=True,
+                                 headers={"Accept": "text/markdown"})
     except httpx.RequestError as exc:
         raise CliError("NETWORK_ERROR", "无法连接 SigNoz 官方文档", reason=type(exc).__name__,
                        url=source_url) from exc

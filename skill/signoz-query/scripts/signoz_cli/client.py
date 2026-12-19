@@ -3,6 +3,7 @@
 import httpx
 
 from .errors import CliError
+from .proxy_env import normalized_proxy_env
 
 
 class SigNozClient:
@@ -11,8 +12,9 @@ class SigNozClient:
     def __init__(self, config):
         self.key = config["apiKey"]
         self.url = config["url"].rstrip("/")
-        self.http = httpx.Client(headers={"SIGNOZ-API-KEY": self.key, "Accept": "application/json"},
-                                 timeout=httpx.Timeout(60, connect=10), follow_redirects=False)
+        with normalized_proxy_env():
+            self.http = httpx.Client(headers={"SIGNOZ-API-KEY": self.key, "Accept": "application/json"},
+                                     timeout=httpx.Timeout(60, connect=10), follow_redirects=False)
 
     def __enter__(self):
         return self
