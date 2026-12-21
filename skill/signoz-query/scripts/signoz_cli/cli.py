@@ -90,8 +90,12 @@ def configuration():
 
 @configuration.command("list")
 def config_list():
-    """列出不含 Key 的环境摘要。"""
-    emit(result("config.list", ConfigStore().list()))
+    """列出不含 Key 的环境摘要、默认环境、别名和本安装的环境说明。"""
+    store = ConfigStore()
+    settings = store.settings()
+    local = store.local_notes()
+    emit(result("config.list", store.list(), notes=[local] if local else None,
+                defaultEnvironment=settings["defaultEnvironment"], aliases=settings["aliases"]))
 
 
 @configuration.command("set")

@@ -96,6 +96,8 @@ The configuration file has a fixed location:
 
 The Skill guidance and query scripts use this file regardless of the current working directory. A [placeholder configuration](skill/signoz-query/config/config.json) is included by default. Before use, replace the `example` environment with an actual environment and enter its SigNoz URL and API Key. Your Agent can also save these settings for you.
 
+To share one set of credentials across installed copies, or when the installation directory is read-only, set the `SIGNOZ_QUERY_CONFIG` environment variable to another configuration file; configuration commands and queries both use that file.
+
 | Setting | Meaning |
 | --- | --- |
 | schemaVersion | Configuration schema version; keep it at 1 |

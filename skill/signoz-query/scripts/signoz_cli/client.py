@@ -9,12 +9,14 @@ from .proxy_env import normalized_proxy_env
 class SigNozClient:
     """共享认证、有限超时与上游错误归类，不自动重试查询。"""
 
+    DEFAULT_TIMEOUT = 60
+
     def __init__(self, config):
         self.key = config["apiKey"]
         self.url = config["url"].rstrip("/")
         with normalized_proxy_env():
             self.http = httpx.Client(headers={"SIGNOZ-API-KEY": self.key, "Accept": "application/json"},
-                                     timeout=httpx.Timeout(60, connect=10), follow_redirects=False)
+                                     timeout=httpx.Timeout(config.get("timeoutSeconds") or self.DEFAULT_TIMEOUT, connect=10), follow_redirects=False)
 
     def __enter__(self):
         return self

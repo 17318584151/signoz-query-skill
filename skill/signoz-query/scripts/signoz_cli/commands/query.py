@@ -77,6 +77,6 @@ def execute(command, args, client, environment, *, window=None):
         meta["pagination"]["backendCursors"] = cursors
     if has_more is None:
         notes.append("结果达到 limit，后续页状态未知；续查时沿用 meta.window 的 start/end。")
-    if args.get("searchScope") and not args.get("searchText"):
+    if args.get("searchScope", "body") != "body" and not args.get("searchText"):
         notes.append("searchText 为空，searchScope 未参与筛选。")
     return result(command, rows, environment=environment, notes=notes, **meta)
