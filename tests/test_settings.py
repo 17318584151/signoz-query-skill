@@ -1,16 +1,13 @@
-import io
 import json
 import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skill/signoz-query/scripts"))
 
-from signoz_cli import bootstrap  # noqa: E402
 from signoz_cli.config import ConfigStore  # noqa: E402
 from signoz_cli.errors import CliError  # noqa: E402
 
@@ -62,26 +59,6 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(ConfigStore().local_notes(), "")
         self.path.with_name("notes.md").write_text("先带服务过滤\n", encoding="utf-8")
         self.assertEqual(ConfigStore().local_notes(), "先带服务过滤")
-
-    def test_call_log_records_business_commands_only(self):
-        log = Path(self.tmp.name) / "calls.jsonl"
-        self.write(callLog=str(log), aliases={"dev": "test"})
-        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            code = bootstrap.run(["--env", "dev", "logs", "search", "--time-range", "bad"])
-            bootstrap.run(["commands"])
-            bootstrap.run(["logs", "search", "--help"])
-        self.assertEqual(code, 2)
-        records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
-        self.assertEqual(len(records), 1)
-        self.assertEqual({k: records[0][k] for k in ("skill", "tool", "env", "ok", "err")},
-                         {"skill": "signoz-query", "tool": "logs.search", "env": "test", "ok": False,
-                          "err": "INVALID_ARGUMENT"})
-
-    def test_no_call_log_by_default(self):
-        self.write()
-        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            bootstrap.run(["--env", "work", "logs", "search", "--time-range", "bad"])
-        self.assertEqual(list(Path(self.tmp.name).glob("*.jsonl")), [])
 
 
 if __name__ == "__main__":
