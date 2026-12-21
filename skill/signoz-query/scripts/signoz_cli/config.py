@@ -3,6 +3,7 @@
 import json
 import os
 import tempfile
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from .errors import CliError
@@ -10,13 +11,15 @@ from .paths import SKILL_ROOT
 
 
 class ConfigStore:
-    """仅从当前安装副本的 config/config.json 读取和更新认证信息。"""
+    """从当前安装副本的 config/config.json 读取和更新认证信息；SIGNOZ_QUERY_CONFIG 可改用其他文件。"""
 
     EXAMPLE_URL = "https://signoz.example.invalid"
     EXAMPLE_API_KEY = "replace-with-your-api-key"
 
     def __init__(self, root=SKILL_ROOT):
-        self.path = root / "config/config.json"
+        override = os.environ.get("SIGNOZ_QUERY_CONFIG")
+        # 多个安装副本共用一份凭据，或安装目录只读时，用环境变量指向外部配置文件。
+        self.path = Path(override).expanduser() if override else root / "config/config.json"
 
     @classmethod
     def example(cls):

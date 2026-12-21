@@ -96,6 +96,8 @@ Agent 按需读取指引并调用本地 Python CLI；查询脚本读取安装副
 
 Skill 指引和查询脚本都使用这一文件，路径与当前工作目录无关。默认附带[假配置](skill/signoz-query/config/config.json)，使用前将 `example` 环境替换为实际环境，填写 SigNoz URL 和 API Key，也可以让 Agent 代为保存。
 
+多个安装副本共用一份凭据，或安装目录只读时，可设置环境变量 `SIGNOZ_QUERY_CONFIG` 指向其他配置文件，配置命令和业务查询都改用该文件。
+
 | 配置项 | 含义 |
 | --- | --- |
 | schemaVersion | 配置结构版本，保持为 1 |

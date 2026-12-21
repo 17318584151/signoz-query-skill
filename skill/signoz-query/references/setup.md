@@ -12,7 +12,7 @@
 
 不需要 activate，不全局安装依赖。docs fetch 联网访问 SigNoz 官方文档，不需要业务环境或 API Key。
 
-配置固定读取 <skill-root>/config/config.json，config list、config set、config check 和业务查询共用此文件，不读取根目录的旧 config.json。随包 example 环境是假配置，首次使用时询问实际环境、URL 和 API Key 并保存。如果当前只有示例环境，写入真实环境时同时删除示例配置；直接编辑文件时也遵循此规则。
+配置固定读取 <skill-root>/config/config.json，config list、config set、config check 和业务查询共用此文件，不读取根目录的旧 config.json。设置环境变量 SIGNOZ_QUERY_CONFIG 时改用它指向的文件，配置命令与业务查询同样生效。随包 example 环境是假配置，首次使用时询问实际环境、URL 和 API Key 并保存。如果当前只有示例环境，写入真实环境时同时删除示例配置；直接编辑文件时也遵循此规则。
 
 配置命令：
 
