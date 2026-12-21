@@ -28,6 +28,19 @@ config set 的 stdin 内容：
 {"url":"https://signoz.example.com","apiKey":"<用户提供的 Key>"}
 ```
 
+config.json 顶层还可加以下可选项（直接编辑文件；config set 只改 url、apiKey）：
+
+| 配置项 | 含义 |
+| --- | --- |
+| defaultEnvironment | 未传 --env 时使用的环境 |
+| aliases | 环境别名，如 {"dev": "test"}，--env dev 等同 --env test |
+| timeoutSeconds | 单次 SigNoz 请求的读取超时秒数，默认 60；大数据量环境可调高 |
+| callLog | 调用日志路径（JSON Lines），每次业务命令追加命令 ID、环境、成败、耗时、工作目录和错误类别，不记录参数和结果 |
+
+配置文件同目录的 notes.md 是本安装的环境说明（如服务命名规则、需要先收窄范围的环境），不随包分发，config list 会在 notes 中返回其内容。
+
+想在命令行用短命令时，把 scripts/signoz_cli.py 软链到 PATH 中，如 `ln -s <skill-root>/scripts/signoz_cli.py ~/.local/bin/signoz-query`；入口发现本 skill 的 .venv 后自动改用它运行（设置 SIGNOZ_QUERY_NO_VENV=1 可关闭）。
+
 更新时可只提供 URL 或 Key 中的一项，保留指定环境其余值及其他环境。临时凭据文件放在仓库外，使用后删除。仓库和发布包只保留假配置，真实凭据保存在安装副本的 config/config.json；config list 只返回 URL、hasApiKey、complete。
 
 | 退出码 | 错误码 | 处理 |

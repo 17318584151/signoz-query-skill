@@ -50,10 +50,38 @@ class ConfigStore:
     def list(self):
         return [self.summary(name, entry) for name, entry in self.read()["environments"].items()]
 
+    def settings(self):
+        """可选的全局设置：默认环境、环境别名、超时与调用日志；没有时返回空值。"""
+        data = self.read()
+        aliases = data.get("aliases") or {}
+        default = data.get("defaultEnvironment")
+        timeout = data.get("timeoutSeconds")
+        if not isinstance(aliases, dict) or not all(isinstance(v, str) for v in aliases.values()):
+            raise CliError("CONFIG_INVALID", "aliases 需要“别名: 环境名”对象", path=str(self.path))
+        if default is not None and not isinstance(default, str):
+            raise CliError("CONFIG_INVALID", "defaultEnvironment 需要环境名字符串", path=str(self.path))
+        if timeout is not None and (isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0):
+            raise CliError("CONFIG_INVALID", "timeoutSeconds 需要正数", path=str(self.path))
+        call_log = data.get("callLog")
+        return {"defaultEnvironment": default, "aliases": aliases, "timeoutSeconds": timeout,
+                "callLog": str(Path(call_log).expanduser()) if isinstance(call_log, str) and call_log else None}
+
+    def local_notes(self):
+        """与配置文件同目录的 notes.md：本安装的环境说明（服务命名、数据量提示等），不随包分发。"""
+        path = self.path.with_name("notes.md")
+        return path.read_text(encoding="utf-8-sig").strip() if path.is_file() else ""
+
+    def resolve(self, name):
+        """把别名换成实际环境名；未指定时用 defaultEnvironment。"""
+        settings = self.settings()
+        name = name or settings["defaultEnvironment"]
+        return settings["aliases"].get(name, name) if name else name
+
     def select(self, name=None):
         environments = self.read()["environments"]
         if not environments:
             raise CliError("CONFIG_REQUIRED", "请提供环境名称、URL 和 API Key", path=str(self.path))
+        name = self.resolve(name)
         if not name:
             environments = {key: entry for key, entry in environments.items()
                             if entry != self.example()["environments"]["example"]}
@@ -68,7 +96,8 @@ class ConfigStore:
         if missing:
             raise CliError("CONFIG_REQUIRED", "指定环境缺少配置", environment=name, missing=missing)
         self.validate(entry)
-        return name, entry
+        timeout = self.settings()["timeoutSeconds"]
+        return name, {**entry, **({"timeoutSeconds": timeout} if timeout else {})}
 
     @staticmethod
     def validate(entry):
