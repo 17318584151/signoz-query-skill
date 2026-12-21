@@ -124,16 +124,18 @@ class ConfigStore:
         if data["environments"] == self.example()["environments"] and self.summary(name, entry)["complete"]:
             data["environments"].clear()
         data["environments"][name] = entry
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        # 配置文件是软链时写入其指向的文件，保留软链。
+        target = self.path.resolve() if self.path.is_symlink() else self.path
+        target.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=self.path.parent,
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=target.parent,
                                              prefix=".config-", suffix=".tmp", delete=False) as stream:
                 temporary = stream.name
                 json.dump(data, stream, ensure_ascii=False, indent=2)
                 stream.write("\n")
             os.chmod(temporary, 0o600)
-            os.replace(temporary, self.path)
+            os.replace(temporary, target)
         finally:
             if temporary and os.path.exists(temporary):
                 os.unlink(temporary)

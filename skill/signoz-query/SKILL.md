@@ -11,7 +11,7 @@ description: 通过本地 Python CLI 查询 SigNoz 日志、Trace、字段、服
 
 PATH 中有 signoz-query 命令（指向本 skill 入口的软链）时，直接用它代替下文的“<python> 入口路径”，入口会自动使用本 skill 的 .venv，无需再选解释器。否则先确认操作系统、真实 Python 路径与版本。支持 Python 3.11–3.14，优先使用本 skill 的 .venv：Windows 为 .venv/Scripts/python.exe，Linux/macOS 为 .venv/bin/python。否则检查 py、python3 或 python 的实际版本，避免 Windows 商店占位命令。
 
-以选定解释器运行绝对入口路径的 doctor。缺 Python 时，说明版本及安装方式，先取得用户确认；缺 Click、httpx 时，说明需要在本 skill 下建立 .venv 并安装 requirements.lock，确认后安装并重新 doctor。同一安装授权无需重复询问。用户拒绝则停止依赖该组件的操作。CLI 不安装运行时、依赖或修改 PATH。
+不必预先运行 doctor：直接执行业务命令，返回 DEPENDENCY_MISSING、RUNTIME_UNSUPPORTED 或找不到解释器时，再以选定解释器运行绝对入口路径的 doctor。缺 Python 时，说明版本及安装方式，先取得用户确认；缺 Click、httpx 时，说明需要在本 skill 下建立 .venv 并安装 requirements.lock，确认后安装并重新 doctor。同一安装授权无需重复询问。用户拒绝则停止依赖该组件的操作。CLI 不安装运行时、依赖或修改 PATH。
 
 解释器、依赖或配置需要处理时才读 [setup.md](references/setup.md)。
 
