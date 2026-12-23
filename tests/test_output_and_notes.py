@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skill/signoz-query
 from signoz_cli.catalog import Catalog  # noqa: E402
 from signoz_cli.commands import query  # noqa: E402
 from signoz_cli.config import ConfigStore  # noqa: E402
+from signoz_cli.errors import CliError  # noqa: E402
 from signoz_cli.output import emit  # noqa: E402
 
 
@@ -58,6 +59,24 @@ class SearchScopeNoteTest(unittest.TestCase):
 
     def test_note_for_explicit_scope_without_text(self):
         self.assertTrue(any("searchScope" in note for note in self.run_search({"searchScope": "all"})))
+
+
+class EmptyResultTest(unittest.TestCase):
+    def run_search(self, rows):
+        client = mock.Mock()
+        client.request.return_value = {"status": "success", "data": {"data": {"results": [{"rows": rows}]}}}
+        catalog = Catalog()
+        args = catalog.normalize(catalog.describe("logs.search"), {})
+        return query.execute("logs.search", args, client, "work")
+
+    def test_null_rows_means_no_match(self):
+        output = self.run_search(None)
+        self.assertEqual(output["data"], [])
+        self.assertEqual(output["meta"]["returned"], 0)
+
+    def test_malformed_rows_still_fail(self):
+        with self.assertRaises(CliError):
+            self.run_search({})
 
 
 class SymlinkConfigTest(unittest.TestCase):

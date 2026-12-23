@@ -63,9 +63,12 @@ def execute(command, args, client, environment, *, window=None):
     rows = []
     cursors = []
     for query in results:
-        if not isinstance(query.get("rows"), list):
-            raise CliError("UPSTREAM_ERROR", "查询响应缺少 rows 数组")
-        rows.extend(row.get("data", row) for row in query["rows"])
+        found = query.get("rows")
+        if found is None:  # 没有匹配记录时后端返回 rows: null
+            found = []
+        if not isinstance(found, list):
+            raise CliError("UPSTREAM_ERROR", "查询响应 rows 不是列表")
+        rows.extend(row.get("data", row) for row in found)
         if query.get("nextCursor"):
             cursors.append(query["nextCursor"])
     # 满页并不能证明存在下一页；游标或明确后端状态才能确认。
